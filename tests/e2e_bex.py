@@ -88,6 +88,31 @@ with sync_playwright() as pw:
     t(pg.locator('.xsheet.xverso').count() == 4, 'A4 portrait : 4 pages de correction attendues')
     t(pg.locator('.xsheet:not(.xverso) .xex').count() == 4, 'A4 portrait : 4 exercices attendus')
     pg.close()
+    # PDF des BEX (site) : pages des exercices choisis, dans l'ordre choisi, A4 paysage, 2 pages par exercice, avec et sans lignes
+    import io, re
+    from pypdf import PdfReader
+    pg = br.new_page(viewport={'width': 1280, 'height': 900}, accept_downloads=True); pg.on('pageerror', lambda e: errs.append(f'pdf: {e}'))
+    login(pg, SITES['site']); choose(pg, '25, 00, 13'); bex(pg)
+    t(pg.locator('#xprint').count() == 0, 'BEX : le bouton d’impression du navigateur ne doit pas être proposé')
+    t(pg.locator('#xbexopen').count() == 1 and pg.locator('#xbexdl').count() == 1, 'BEX : boutons du PDF absents')
+    for lignes in (True, False):
+        if pg.is_checked('#xlines') != lignes: pg.click('#xlines'); pg.wait_for_selector('#xpaper[data-ready="1"]', timeout=180000)
+        with pg.expect_download(timeout=60000) as d: pg.click('#xbexdl')
+        dl = d.value; data = open(dl.path(), 'rb').read(); r = PdfReader(io.BytesIO(data))
+        t(dl.suggested_filename == 'BEX-Geographie-CM2-25-00-13.pdf', f'PDF BEX : nom {dl.suggested_filename}')
+        t(len(r.pages) == 6, f'PDF BEX : {len(r.pages)} pages au lieu de 6')
+        t(all(abs(float(x.mediabox.width) - 841.9) < 2 and abs(float(x.mediabox.height) - 595.3) < 2 for x in r.pages), 'PDF BEX : pages pas en A4 paysage')
+        nums = [re.search(r'\b(00|13|25)\b', (x.extract_text() or '')) for x in r.pages]
+        got = [m.group(1) if m else None for m in nums]
+        t(got[0::2] == ['25', '00', '13'] and got[1::2] == ['25', '00', '13'], f'PDF BEX : ordre des pages {got}')
+        t(all('Correction de' in (x.extract_text() or '') for x in r.pages[1::2]) and not any('Correction de' in (x.extract_text() or '') for x in r.pages[0::2]), 'PDF BEX : rectos et versos mal alternés')
+    t('téléchargé' in pg.inner_text('#xbexmsg'), 'PDF BEX : message après téléchargement')
+    pg.close()
+    # Aperçu (fichier unique) : PDF non inclus, message, pas d'impression du navigateur
+    pg = br.new_page(viewport={'width': 1280, 'height': 900}); pg.on('pageerror', lambda e: errs.append(str(e)))
+    login(pg, SITES['aperçu']); choose(pg, '00'); bex(pg)
+    t(pg.locator('#xbexopen').count() == 0 and 'pas inclus' in pg.inner_text('.pbar'), 'aperçu : message « PDF non inclus » absent')
+    pg.close()
     # Mobile : aucun défilement horizontal (accueil de l'espace, aperçu BEX)
     pg = br.new_page(viewport={'width': 390, 'height': 800}); pg.on('pageerror', lambda e: errs.append(str(e)))
     login(pg, SITES['aperçu']); choose(pg, '00, 01')

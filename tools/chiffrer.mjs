@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Chiffre le contenu de l'espace enseignant avec VOTRE mot de passe.
 //   npm run chiffrer            (le mot de passe est demandé deux fois, sans s'afficher)
-// Entrée  : prive/exercices.mjs, prive/img/*.jpg, prive/manuel.pdf   (dossier ignoré par git, jamais publié)
-// Sortie  : public/prof/cle.json, public/prof/exos.bin, public/prof/manuel.bin   (illisibles sans le mot de passe)
+// Entrée  : prive/exercices.mjs, prive/img/*.jpg, prive/manuel.pdf, prive/bex.pdf + bex-lignes.pdf + bex.json   (dossier ignoré par git, jamais publié)
+// Sortie  : public/prof/cle.json, exos.bin, manuel.bin, bex.bin, bex-lignes.bin   (illisibles sans le mot de passe)
 // Pour changer de mot de passe : relancez simplement la commande, puis git add / commit / push.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { webcrypto as crypto } from 'node:crypto';
@@ -52,14 +52,31 @@ mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'exos.bin'), await seal(new TextEncoder().encode(JSON.stringify({ SF, EXERCICES: exos }))));
 let manuel = false;
 if (existsSync(join(PRIV, 'manuel.pdf'))) { writeFileSync(join(OUT, 'manuel.bin'), await seal(readFileSync(join(PRIV, 'manuel.pdf')))); manuel = true; }
-writeFileSync(join(OUT, 'cle.json'), JSON.stringify({ v: 1, iter: ITER, salt: b64(salt), check: b64(await seal(new TextEncoder().encode('geographie-cm2'))), manuel, n: exos.length }, null, 1));
+// BEX : PDF tout faits (tools/bex-pdf.py), une feuille A4 paysage par page, 2 pages par exercice.
+let bex = null;
+const BEXF = ['bex.pdf', 'bex-lignes.pdf'].map((f) => join(PRIV, f));
+if (BEXF.every(existsSync) && existsSync(join(PRIV, 'bex.json'))) {
+  const info = JSON.parse(readFileSync(join(PRIV, 'bex.json'), 'utf8'));
+  const nums = EXERCICES.map((e) => e.n);
+  const manque = nums.filter((n) => !info.ordre.includes(n));
+  const vieux = statSync(join(PRIV, 'exercices.mjs')).mtimeMs > Math.min(...BEXF.map((f) => statSync(f).mtimeMs)) + 1000;
+  if (manque.length) console.log(`⚠ Les PDF des BEX n’ont pas les exercices ${manque.join(', ')} : ils seront absents du PDF.`);
+  if (vieux) console.log('⚠ prive/exercices.mjs a été modifié après la fabrication des PDF des BEX : leurs corrections peuvent être anciennes (relancer tools/bex-pdf.py).');
+  writeFileSync(join(OUT, 'bex.bin'), await seal(readFileSync(BEXF[0])));
+  writeFileSync(join(OUT, 'bex-lignes.bin'), await seal(readFileSync(BEXF[1])));
+  bex = info.ordre;
+} else {
+  console.log('⚠ Pas de PDF des BEX dans prive/ (bex.pdf, bex-lignes.pdf, bex.json) : l’espace enseignant proposera seulement l’impression du navigateur.');
+  for (const f of ['bex.bin', 'bex-lignes.bin']) rmSync(join(OUT, f), { force: true });
+}
+writeFileSync(join(OUT, 'cle.json'), JSON.stringify({ v: 1, iter: ITER, salt: b64(salt), check: b64(await seal(new TextEncoder().encode('geographie-cm2'))), manuel, bex, n: exos.length }, null, 1));
 // Contrôle : on rouvre ce qui vient d'être écrit avec le mot de passe saisi.
 const m = JSON.parse(readFileSync(join(OUT, 'cle.json'), 'utf8'));
 const base2 = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
 const key2 = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: Buffer.from(m.salt, 'base64'), iterations: m.iter }, base2, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
 const chk = Buffer.from(m.check, 'base64');
 await crypto.subtle.decrypt({ name: 'AES-GCM', iv: chk.subarray(0, 12) }, key2, chk.subarray(12));
-console.log(`✓ Espace enseignant chiffré : ${exos.length} exercices${manuel ? ' + le manuel complet' : ''} → public/prof/`);
+console.log(`✓ Espace enseignant chiffré : ${exos.length} exercices${manuel ? ' + le manuel complet' : ''}${bex ? ` + les PDF des BEX (${bex.length} exercices)` : ''} → public/prof/`);
 console.log(`✓ Contrôle réussi : ce mot de passe (${count(pw)} caractères) ouvre bien l’espace enseignant.`);
 console.log('  Notez-le maintenant dans un endroit sûr, puis tapez « clear » pour effacer l’écran.');
 console.log('  Prochaine étape : git add . && git commit -m "Nouveau mot de passe" && git push');

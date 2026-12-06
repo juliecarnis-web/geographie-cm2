@@ -70,3 +70,6 @@ export async function resume() {
 export const remembered = () => { try { return !!localStorage.getItem(SESSION); } catch { return false; } };
 export async function readJson(name) { return JSON.parse(new TextDecoder().decode(await open(KEY, await bin(name)))); }
 export async function readBlob(name, type) { return new Blob([await open(KEY, await bin(name))], { type }); }
+/** Informations publiques du coffre (cle.json) : manuel présent, ordre des exercices dans les PDF des BEX. */
+export async function info() { return meta(); }
+export async function readBytes(name) { return open(KEY, await bin(name)); }

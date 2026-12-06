@@ -1028,3 +1028,8 @@ body.tni-play .site-foot, body.printing .site-foot { display: none; }
    et les boutons (Rejouer, Imprimer, Réglages, Quitter) restent toujours visibles en bas. */
 .flash.fend { height: auto; min-height: 100dvh; overflow: visible; }
 .flash.fend .fctrl { position: sticky; bottom: 0; z-index: 5; background: var(--paper); box-shadow: 0 -6px 14px rgba(0, 0, 0, .06); }
+/* PDF des BEX : encadré d'impression */
+.xbexbox { margin: 12px 0; padding: 12px 16px; border-radius: 12px; background: var(--subject-soft); border: 1px solid var(--accent-2); }
+.xbexbox p { margin: 0 0 6px; }
+.xbexbox ul { margin: 0 0 8px; padding-left: 1.3em; }
+.xbexbox .actions { margin: 8px 0; }

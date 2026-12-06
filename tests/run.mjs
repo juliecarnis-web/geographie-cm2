@@ -217,7 +217,15 @@ if (existsSync(new URL('../prive/exercices.mjs', import.meta.url))) {
   const s2 = parseSelection('00, 13, 25', EX);
   ok(s2.list.join() === '00,13,25' && !s2.unknown.length, 'sélection', 'lecture de « 00, 13, 25 »');
 }
-for (const f of ['cle.json', 'exos.bin', 'manuel.bin']) {
+// PDF des BEX : dans prive/ (jamais publiés en clair), 2 pages par exercice, ordre = exercices du manuel ; bibliothèque PDF locale
+if (existsSync(new URL('../prive/bex.json', import.meta.url))) {
+  const bj = JSON.parse(readFileSync(new URL('../prive/bex.json', import.meta.url), 'utf8'));
+  const { EXERCICES: EX } = await import('../prive/exercices.mjs');
+  ok(JSON.stringify(bj.ordre) === JSON.stringify(EX.map((e) => e.n)) && bj.pages === 2 * EX.length, 'PDF des BEX', 'ordre ou nombre de pages différent des exercices du manuel');
+  for (const f of ['bex.pdf', 'bex-lignes.pdf']) ok(readFileSync(new URL(`../prive/${f}`, import.meta.url)).subarray(0, 5).toString() === '%PDF-', `prive/${f}`, 'PDF absent ou illisible');
+}
+ok(existsSync(new URL('../public/js/vendor/pdf-lib.esm.min.js', import.meta.url)) && existsSync(new URL('../public/js/vendor/LICENSE-pdf-lib.txt', import.meta.url)), 'pdf-lib', 'bibliothèque PDF ou sa licence absente');
+for (const f of ['cle.json', 'exos.bin', 'manuel.bin', 'bex.bin', 'bex-lignes.bin']) {
   const u = new URL(`../public/prof/${f}`, import.meta.url);
   if (!existsSync(u)) continue;
   const head = readFileSync(u).subarray(0, 4000).toString('latin1');

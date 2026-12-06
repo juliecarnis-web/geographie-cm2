@@ -1,6 +1,6 @@
 // Espace enseignant (#prof), protégé par mot de passe : manuel complet, études documentaires du manuel
 // (sans le QCM) projetées une par une au TNI avec leur correction, et PDF d'une sélection, prêt à imprimer.
-import { unlock, resume, lock, unlocked, readJson, readBlob, remembered } from './coffre.js';
+import { unlock, resume, lock, unlocked, readJson, readBlob, remembered, info, readBytes } from './coffre.js';
 import { DOCS } from './content/docs.js';
 import { byId } from './content/notions.js';
 import { imgSrc, esc } from './lib.js';
@@ -136,7 +136,7 @@ function homeView(ctx) {
   $$('[data-chap]').forEach((b) => b.addEventListener('click', () => { const ns = all.filter((e) => chapOf(e.n) === b.dataset.chap).map((e) => e.n); const allIn = ns.every((n) => cfg.sel.includes(n)); cfg.sel = allIn ? cfg.sel.filter((n) => !ns.includes(n)) : [...cfg.sel, ...ns.filter((n) => !cfg.sel.includes(n))]; save(); refresh(); }));
   $$('[data-g="order"]').forEach((b) => b.addEventListener('click', () => { cfg.order = b.dataset.v; save(); refresh(); }));
   $('#pclear').addEventListener('click', () => { cfg.sel = []; save(); refresh(); });
-  $('#plock').addEventListener('click', () => { lock(); DATA = null; location.hash = '#accueil'; });
+  $('#plock').addEventListener('click', () => { lock(); DATA = null; BEXBIN = {}; location.hash = '#accueil'; });
   $('#pplay').addEventListener('click', () => play(ctx, ordered().map((n) => all.find((e) => e.n === n))));
   $('#pprint').addEventListener('click', () => printView(ctx, ordered().map((n) => all.find((e) => e.n === n)), cfg, save));
   const manual = async (download) => {
@@ -399,6 +399,30 @@ function fitRecto(root) {
   return over;
 }
 
+// ───── PDF des BEX ─────
+// L'impression du navigateur dépend des réglages de chacun (marges, échelle, orientation ; Safari et Firefox gèrent mal l'A4
+// paysage) : texte coupé, pages blanches, recto et verso décalés. Les BEX sont donc livrées en PDF tout fait (tools/bex-pdf.py,
+// une feuille par page, recto puis verso), chiffré dans le coffre ; on y prend les pages des exercices choisis, dans l'ordre choisi.
+let BEXBIN = {};
+const bexDispo = () => (globalThis.__PROF ? !!globalThis.__PROF['bex.bin'] : true);
+async function bexPdf(list, lignes) {
+  const ordre = (await info()).bex || [];
+  const manque = list.map((e) => e.n).filter((n) => !ordre.includes(n));
+  if (!ordre.length || manque.length) throw Object.assign(new Error('manque'), { manque });
+  const name = lignes ? 'bex-lignes.bin' : 'bex.bin';
+  if (!BEXBIN[name]) BEXBIN[name] = await readBytes(name);
+  const { PDFDocument } = await import('./vendor/pdf-lib.esm.min.js');
+  const src = await PDFDocument.load(BEXBIN[name]);
+  if (src.getPageCount() !== 2 * ordre.length) throw new Error('pages');
+  const out = await PDFDocument.create();
+  const pages = await out.copyPages(src, list.flatMap((e) => { const i = ordre.indexOf(e.n); return [2 * i, 2 * i + 1]; }));
+  pages.forEach((pg) => out.addPage(pg));
+  out.setTitle(`Banque d’exercices · Géographie CM2 · ${list.map((e) => e.n).join(', ')}`);
+  out.setAuthor('Géographie CM2'); out.setLanguage('fr-FR'); out.setCreator('Géographie CM2');
+  return new Blob([await out.save()], { type: 'application/pdf' });
+}
+const bexName = (list) => `BEX-Geographie-CM2-${list.length <= 8 ? list.map((e) => e.n).join('-') : `${list.length}-exercices`}.pdf`;
+
 export function printView(ctx, list, cfg, save) {
   const today = new Date().toLocaleDateString('fr-FR');
   const bex = cfg.layout === 'bex';
@@ -443,11 +467,15 @@ export function printView(ctx, list, cfg, save) {
         <button type="button" class="chip" data-g="layout" data-v="bex">Banque d’exercices (BEX) : A4 paysage, correction au verso</button></div></div>
       <label class="switch"><input type="checkbox" id="xlines" ${cfg.lines ? 'checked' : ''}> Lignes pour répondre${bex ? ' (dans la place qui reste au recto)' : ' sous chaque exercice'}</label>
       ${bex ? '' : `<label class="switch"><input type="checkbox" id="xcorr" ${cfg.corr ? 'checked' : ''}> Ajouter la correction au verso (sur la page qui suit chaque exercice)</label>`}
-      ${bex ? '<p class="vnote"><b>Banque d’exercices</b> : chaque exercice en grand sur une page A4 paysage ; au verso, ce que l’élève écrit dans son cahier, en cursive bleue sur papier Seyès. Les questions « dans ta tête » n’y figurent pas. Imprimez en <b>recto verso, retournement sur le bord court</b>, orientation « Paysage ».</p><p class="xmsg" id="xover" hidden></p>'
+      ${bex ? `<p class="vnote"><b>Banque d’exercices</b> : chaque exercice en grand sur une page A4 paysage ; au verso, ce que l’élève écrit dans son cahier, en cursive bleue sur papier Seyès. Les questions « dans ta tête » n’y figurent pas.</p><p class="xmsg" id="xover" hidden></p>${bexDispo() ? `<div class="xbexbox">
+        <p><b>Pour imprimer, passez par le PDF</b> (une feuille par page : exercice au recto, correction au verso). Ouvrez-le (Aperçu sur Mac, ou Acrobat), puis <b>Imprimer</b> :</p>
+        <ul><li>taille : <b>Taille réelle (100 %)</b> ;</li><li><b>Recto verso</b>, reliure sur le <b>bord court</b> ;</li><li>orientation : <b>Paysage</b> (automatique).</li></ul>
+        <div class="actions"><button class="btn big" id="xbexopen">📄 Ouvrir le PDF des BEX</button><button class="btn" id="xbexdl">⬇ Télécharger le PDF</button><span class="vnote" id="xbexmsg" aria-live="polite"></span></div>
+        <p class="vnote">L’impression directe depuis le navigateur n’est pas proposée pour les BEX : selon le navigateur et ses réglages (marges, échelle), du texte peut manquer et des pages blanches s’insérer.</p></div>` : '<p class="xmsg">Le PDF des BEX n’est pas inclus dans l’aperçu (fichier trop lourd) : il est disponible sur le site. Ici, vous pouvez seulement regarder les feuilles.</p>'}`
         : cfg.corr ? '<p class="vnote">Imprimez en <b>recto verso</b> : chaque exercice est au recto, sa correction au verso.</p><p class="xmsg" id="xover" hidden></p>' : '<p class="vnote">Sans correction.</p>'}
-      <div class="actions"><button class="btn big" id="xprint">🖨 Imprimer / Enregistrer en PDF</button><button class="btn ghost" id="xback">← Retour</button></div>
-      <p class="vnote">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF » comme imprimante pour obtenir le fichier.</p>
-      <p class="xmsg" id="xmsg" role="alert"${framed() ? '' : ' hidden'}>${framed() ? BLOCKED : ''}</p>
+      <div class="actions">${bex ? '' : '<button class="btn big" id="xprint">🖨 Imprimer / Enregistrer en PDF</button>'}<button class="btn ghost" id="xback">← Retour</button></div>
+      ${bex ? '' : '<p class="vnote">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF » comme imprimante pour obtenir le fichier.</p>'}
+      <p class="xmsg" id="xmsg" role="alert"${framed() && !bex ? '' : ' hidden'}>${framed() && !bex ? BLOCKED : ''}</p>
     </div>
     <div class="xpaper ${bex ? 'bex' : cfg.corr || cfg.layout === 'page' ? 'perpage' : ''}" id="xpaper">${body}${bex ? '' : `<p class="xfoot">Géographie CM2 · ${today}</p>`}</div>`, { title: 'Impression' });
   ctx.mount(null);
@@ -483,7 +511,24 @@ export function printView(ctx, list, cfg, save) {
       paper.dataset.ready = '1';
     });
   }
-  $('#xprint').addEventListener('click', () => {
+  const bexGo = async (download) => {
+    const w = download ? null : window.open('', '_blank');
+    const msg = $('#xbexmsg'); msg.textContent = 'Préparation du PDF…';
+    $$('#xbexopen, #xbexdl').forEach((b) => { b.disabled = true; });
+    try {
+      const url = URL.createObjectURL(await bexPdf(list, cfg.lines));
+      if (download || !w) { const a = Object.assign(document.createElement('a'), { href: url, download: bexName(list) }); document.body.append(a); a.click(); a.remove(); }
+      else w.location = url;
+      msg.textContent = download || !w ? 'PDF téléchargé.' : 'PDF ouvert dans un nouvel onglet.';
+      setTimeout(() => URL.revokeObjectURL(url), 300000);
+    } catch (e) {
+      w?.close();
+      msg.textContent = e.manque?.length ? `Le PDF des BEX ne contient pas les exercices ${e.manque.join(', ')}.` : 'Le PDF n’a pas pu être préparé. Rechargez la page et réessayez.';
+    } finally { $$('#xbexopen, #xbexdl').forEach((b) => { b.disabled = false; }); }
+  };
+  $('#xbexopen')?.addEventListener('click', () => bexGo(false));
+  $('#xbexdl')?.addEventListener('click', () => bexGo(true));
+  $('#xprint')?.addEventListener('click', () => {
     // Certains cadres (l'aperçu de claude.ai) ignorent window.print() sans rien dire : on le détecte et on l'explique.
     let fired = false;
     const on = () => { fired = true; };
