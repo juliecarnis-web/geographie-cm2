@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+dist/
+.tmp.driveupload/
+.vercel/
+*.log
+# Contenu privé de l'espace enseignant : seul public/prof/ chiffré est publié
+prive/

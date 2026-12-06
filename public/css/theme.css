@@ -1,0 +1,25 @@
+/* ═════════════════════════════════════════════════════════════════════
+   THÈME DE LA MATIÈRE — le seul fichier qui change d'une application à l'autre
+   (avec assets/logo.png, assets/favicon.png et le nom dans index.html).
+   Calcul mental : noir #141414.  Étude de la langue : bleu roi #2855a6.  Orthographe : vert #33702a.
+   Lecture-compréhension : orange #c4520a.
+   Histoire : bleu marine #1f3f75.
+   Géographie : vert prairie clair #8cc152, texte vert très foncé dessus (6,5:1) ; vert foncé #2e5e16 pour les textes colorés ; vert pâle #c5e3a5 en accent.
+   ═════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --subject: #8cc152;       /* couleur de la matière (boutons, cartes, bordures, puces) */
+  --subject-soft: #eef7e5;  /* fond vert très clair (sélections, encadrés) */
+  --subject-ink: #2e5e16;   /* version foncée (textes colorés sur fond clair) */
+  --accent-2: #c5e3a5;
+  --on-subject: #17330c;   /* texte posé sur la couleur de la matière (le vert clair ne supporte pas le blanc) */
+}
+
+/* Logo de la matière (en-tête, accueil, TNI) */
+.logo { background-image: url('../assets/logo.png'); }
+.hero .logo { aspect-ratio: 560 / 412; }
+.brand .logo { width: 62px; height: 46px; }
+.ftop .logo { width: 72px; height: 54px; }
+.hero { grid-template-columns: 260px 1fr; }
+.hero .logo { max-width: 260px; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
