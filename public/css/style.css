@@ -1033,3 +1033,19 @@ body.tni-play .site-foot, body.printing .site-foot { display: none; }
 .xbexbox p { margin: 0 0 6px; }
 .xbexbox ul { margin: 0 0 8px; padding-left: 1.3em; }
 .xbexbox .actions { margin: 8px 0; }
+
+/* ───────── QCM : miniature du document cité par la question (touchée, ou Z au TNI : elle s'ouvre en grand) ───────── */
+.qdoc { display: flex; justify-content: center; margin: 6px 0 12px; }
+.qdoc figure.doc.mini { margin: 0; max-width: min(100%, 320px); text-align: center; }
+.qdoc figure.doc.mini img { max-height: 200px; width: auto; max-width: 100%; border: 3px solid var(--accent-2); border-radius: 10px; background: #fff; }
+.qdoc figure.doc.mini figcaption { font-size: max(16px, .85em); text-align: center; color: var(--subject-ink); margin-top: .3em; }
+/* Au TNI : la miniature à gauche des propositions, assez grande pour être lue de loin, sans défilement. */
+.fcard .qrow { display: flex; align-items: center; justify-content: center; gap: 2.5vw; max-width: 100%; }
+.fcard .qrow .qdoc { margin: 0; flex: none; }
+.fcard .qrow .qdoc figure.doc.mini { max-width: 38vw; }
+.fcard .qrow .qdoc figure.doc.mini img { max-height: calc(var(--z) * 34vh); max-width: 36vw; }
+.fcard .qrow .qdoc figure.doc.mini figcaption { font-size: max(16px, calc(var(--z) * clamp(1rem, 1.3vw, 1.6rem))); }
+.fcard .qrow .fchoices { flex: 1 1 auto; min-width: 0; }
+.fcard .qrow .fchoices span { font-size: max(18px, calc(var(--z) * clamp(.95rem, 1.5vw, 2rem))); }
+.fcard .qrow .fchoices .lt { font-size: max(16px, .6em); }
+@media (max-width: 700px) { .fcard .qrow { flex-direction: column; } .fcard .qrow .qdoc figure.doc.mini { max-width: 92vw; } .fcard .qrow .qdoc figure.doc.mini img { max-width: 90vw; max-height: 32vh; } }

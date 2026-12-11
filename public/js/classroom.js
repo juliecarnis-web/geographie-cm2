@@ -248,7 +248,7 @@ function play(cfg, ctx) {
     const method = S.state === 'answer' && S.method && !ex.concept ? `<div class="fmethod"><ol class="sol">${ex.solution.map((x) => `<li>${x}</li>`).join('')}</ol></div>` : '';
     const qHtml = ex.concept ? ex.q : ex.q || (pick || ex.kind === 'order' ? ex.instr : '');
     return `<section class="fcard${multi ? ' multi' : ''}">${multi ? `<span class="lvl l${ex.level}">Niveau ${ex.level}</span>` : ''}
-      ${qHtml ? `<div class="fq qtext${ex.concept ? '' : ' fquest'}" role="heading" aria-level="2">${qHtml}</div>` : ''}${boardChoices(ex)}${answer}${method}</section>`;
+      ${qHtml ? `<div class="fq qtext${ex.concept ? '' : ' fquest'}" role="heading" aria-level="2">${qHtml}</div>` : ''}${ex.concept && ex.doc ? `<div class="qrow">${ex.texte}${boardChoices(ex)}</div>` : boardChoices(ex)}${answer}${method}</section>`;
   }
 
   function boardChoices(ex) {

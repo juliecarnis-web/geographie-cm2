@@ -6,7 +6,7 @@ Application web d'entraînement en géographie pour le CM2, jumelle de « Histoi
 **00** Se déplacer au quotidien · **01** Se déplacer dans le monde et développement durable · **02** Un monde connecté · **03** Mieux habiter.
 
 - **Apprendre** : *Je retiens* (carte de repérage, leçon illustrée, vocabulaire avec pictogrammes, « Ici / ailleurs », « Pourquoi et avec quelles conséquences ? », « Le savais-tu ? », documents, « Attention au piège ! », **« Pour aller plus loin »** avec les liens du manuel) → *Ma méthode* (4 cartes) → *Exemple guidé* → *À toi de jouer* (5 exercices + 1 « J'écris » niveau 2).
-- **Réviser** : QCM Wooflah enrichis des QCM du manuel et des BEX.
+- **Réviser** : 40 questions par chapitre (QCM Wooflah, QCM du manuel et des BEX, questions ajoutées), un tiers de vocabulaire ; quand une question cite un document, sa miniature s'affiche et s'ouvre en grand ; les questions jamais vues passent d'abord (rotation).
 - **S'entraîner** : niveaux 1/2/3 adaptatifs, chrono facultatif, « Refaire mes erreurs », « J'écris » (sans / avec / seulement), paliers « Documents ».
 - **En classe (TNI)** : flash, QCM ou « J'écris » ; niveaux 1, 2, 3 côte à côte sous le même document ; liste des ressources du manuel (🎬, touche R). Aucun défilement. Loupe, plein écran, touche Z.
 - **🔒 Espace enseignant** (lien en bas de chaque page, `#prof`) : voir plus bas.
@@ -17,10 +17,10 @@ Application statique, sans compte ; progression dans le navigateur (clé `cm2-ge
 
 | Notion | Niveau 1 | Niveau 2 | Niveau 3 | Total | QCM Réviser | « J'écris » | Documents |
 |---|---|---|---|---|---|---|---|
-| 00 | 57 | 101 | 66 | 224 | 30 | 7 × 3 niveaux | 6 |
-| 01 | 51 | 94 | 63 | 208 | 31 | 7 × 3 niveaux | 6 |
-| 02 | 52 | 93 | 62 | 207 | 29 | 7 × 3 niveaux | 6 |
-| 03 | 59 | 104 | 75 | 238 | 29 | 6 × 3 niveaux | 6 |
+| 00 | 57 | 101 | 66 | 224 | 40 | 7 × 3 niveaux | 6 |
+| 01 | 51 | 94 | 63 | 208 | 40 | 7 × 3 niveaux | 6 |
+| 02 | 52 | 93 | 62 | 207 | 40 | 7 × 3 niveaux | 6 |
+| 03 | 59 | 104 | 75 | 238 | 40 | 6 × 3 niveaux | 6 |
 
 Espace enseignant : **24 études documentaires** (00 à 05, 10 à 15, 20 à 25, 30 à 35), **128 questions** avec leur correction (93 « Des questions pour t'aider », traitées à l'oral, et 35 « Dans ton cahier »).
 
@@ -110,9 +110,11 @@ Intégration : **(a) lien** partout (« Pour aller plus loin » dans la leçon q
 
 ## Tests (0 erreur exigé)
 
-`npm test` (Node) — **20 173 + 1 824 contrôles, 0 échec** : documents (légende, crédit, droits, pièges distincts, source et date citées bien présentes) ; connaissances ; **chaque exercice possible** (877) ; QCM ; « J'écris » ; place de la bonne réponse A/B/C/D (25 % chacune) ; 25 liens du manuel en https, « Pour aller plus loin » dans chaque notion ; espace enseignant : 24 exercices, aucun QCM repris, documents existants, chaque question a sa correction, lecture de « 00, 13, 25 » et de « 00, 13 25 ; 20-21 ch1 99 x », `prive/` dans `.gitignore`, `public/prof/` jamais en clair ; **BEX** (`tests/bex.mjs`) : chaque verso reprend toutes les réponses du cahier, aucune réponse orale, typographie française (espaces insécables, guillemets, apostrophes), titres, écarts connus listés (ECARTS).
+`npm test` (Node) — **20 337 + 43 437 (QCM) + 1 824 (BEX) contrôles, 0 échec** : documents (légende, crédit, droits, pièges distincts, source et date citées bien présentes) ; connaissances ; **chaque exercice possible** (877) ; QCM ; « J'écris » ; place de la bonne réponse A/B/C/D (25 % chacune) ; 25 liens du manuel en https, « Pour aller plus loin » dans chaque notion ; espace enseignant : 24 exercices, aucun QCM repris, documents existants, chaque question a sa correction, lecture de « 00, 13, 25 » et de « 00, 13 25 ; 20-21 ch1 99 x », `prive/` dans `.gitignore`, `public/prof/` jamais en clair ; **BEX** (`tests/bex.mjs`) : chaque verso reprend toutes les réponses du cahier, aucune réponse orale, typographie française (espaces insécables, guillemets, apostrophes), titres, écarts connus listés (ECARTS).
 
 `npm run test:navigateur` (Playwright, 390 / 1200×650 / 1280 / 1920 px) — **3 061 contrôles, 0 problème** : **après chaque écran (réponses, En classe, récapitulatif, bilan), un bouton pour continuer ou quitter doit être visible ou atteignable** ; les 4 modes, chaque notion, chaque palier, aucun débordement, aucun défilement au TNI, texte ≥ 17 px sur téléphone, contrastes ≥ 4,5:1 ; liens « Pour aller plus loin » et ressources En classe dans un nouvel onglet ; **espace enseignant** : mauvais puis bon mot de passe, sélection « 00, 13, 25 » + numéro inconnu, questions une par une, correction, **aucun défilement au TNI sur les 24 exercices avec toutes les corrections affichées**, texte ≥ 16 px, impression sans correction, **œil, « Rester connectée » (rechargement), Verrouiller (stockage vidé)**, deux projections de suite.
+
+`npm run test:qcm` (Playwright, `tests/e2e_qcm.py`) — **1 056 contrôles, 0 problème** : les 160 questions au TNI (1920 × 1080), question puis réponse avec explication, sans défilement, rien sous le bas de l'écran, texte ≥ 16 px (lettres A B C D comprises) ; miniature de chaque document entière et chargée, Z l'ouvre en grand, Échap la referme ; Réviser (ordinateur et téléphone) : miniature visible, sans débordement, touchée → document en grand.
 
 `npm run test:bex` (Playwright) — **699 contrôles, 0 problème** : PDF des BEX téléchargé pour « 25, 00, 13 » (6 pages A4 paysage, ordre choisi, recto puis verso, avec et sans lignes), plus de bouton d'impression du navigateur pour les BEX ; : les 24 BEX, A4 paysage, recto ≥ 14 pt et ≥ 150 ppp, verso sans débordement, lignes sur le Seyès (écart max 0,017 mm), titre rouge.
 
@@ -131,7 +133,7 @@ tests/  run.mjs, bex.mjs, e2e.py, e2e_bex.py
 - Questions sur les documents (259), phrases « montre / sait / imagine », 21 questions croisées.
 - Carte de repérage, vocabulaire ajouté (*liaison internationale*, *tunnel*, *pôle connecté*, *station d'atterrissement*, *cadre de vie*, *réemploi*), « je justifie ».
 - Les 27 réponses types « J'écris ».
-- QCM : 4ᵉ proposition des questions reprises du manuel et des BEX ; 3 questions ajoutées.
+- **QCM (décembre 2026)** : les 43 questions nouvelles (marquées N1… dans `content/qcm.js`) et les retouches des 117 autres — voir « QCM — mise à jour » ci-dessous.
 - **Espace enseignant : les 128 corrections**, et les **textes du cahier** des versos BEX (ex. 00, 01, 11, 20, 21 réécrits en phrases complètes).
 - Titres des liens Lumni (tirés des adresses).
 
@@ -160,3 +162,44 @@ Cas 1 à 21 de l'étape 1, appliqués : réponses Wooflah rétablies (lignes 42 
 36. **Écarts BEX acceptés** (`tests/bex.mjs`, ECARTS) : consignes des ex. 00, 02 et 32 et quelques questions de l'ex. 00 et 05 reformulées par rapport au manuel (coquilles, cas 27-28, et ex. 05 raccourci, cas 31).
 37. **Images des BEX** : extraites du PDF des BEX, elles atteignent 150 ppp mais pas plus. *Autre option* : me fournir les originaux en grand format pour des impressions plus nettes.
 38. **Impression des BEX par le navigateur** (signalé le 06/12) : selon le navigateur et ses réglages (marges, échelle ; Safari et Firefox gèrent mal l'A4 paysage), du texte manquait et des pages blanches s'inséraient, ce qui décalait recto et verso. *Corrigé* : les BEX sont livrées en **PDF tout fait** (une feuille par page), dont l'appli extrait les exercices choisis ; plus d'impression directe pour les BEX. *Conséquence* : après une modification d'une correction, il faut refaire les PDF (`tools/bex-pdf.py`). *Autre option* : garder aussi l'impression du navigateur, avec un avertissement. Les fiches A4 portrait (sans BEX) restent imprimées par le navigateur.
+
+## QCM — mise à jour (décembre 2026)
+
+Audit puis mise à jour de la banque de QCM (mode Réviser et mode QCM au TNI), sur le modèle de l'appli « Histoire CM2 » (même format, même rotation, mêmes tests).
+
+**Avant** : 119 questions (30 / 31 / 29 / 29), aucun type, bonne réponse la plus longue dans 76 % des questions (de plus de 10 % dans 69 %), beaucoup de mauvaises réponses absurdes, aucune espace insécable avant « ? », 9 questions renvoyant à un document non affiché.
+
+**Après** : **160 questions, 40 par chapitre** : 117 questions existantes retouchées (commentaire « retouchée » et origine : W + ligne Wooflah, BEX, MANUEL) + **43 nouvelles** (00 : N1–N10 ; 01 : N1–N10 ; 02 : N1–N11 ; 03 : N1–N12).
+
+| Chapitre | Questions | Vocabulaire (`'v'`) | À exemple (`'e'`) | dont avec document |
+|---|---|---|---|---|
+| 00 | 40 | 14 | 8 | 5 |
+| 01 | 40 | 14 | 5 | 4 |
+| 02 | 40 | 14 | 7 | 5 |
+| 03 | 40 | 14 | 8 | 7 |
+| **Total** | **160** | **56** | **28** | **21** |
+
+- **Format** : `[énoncé, bonne réponse, [3 mauvaises], explication, type, document]` ; type `'v'` vocabulaire, `'e'` exemple (l'explication commence par « Indice : »), `''` connaissance ; document facultatif.
+- **Documents (demande du 11/12)** : quand une question cite un plan, une carte, une photographie, un graphique, un schéma ou une infographie, **la miniature du document s'affiche** (Réviser : au-dessus de la question ; TNI : à gauche des propositions) ; **touchée, ou touche Z au TNI, elle s'ouvre en grand** (zoom existant, Échap pour refermer). 21 questions concernées.
+- **Bonne réponse jamais trahie** : au plus 10 % plus longue que la plus longue des mauvaises ; la plus longue dans **23 %** des questions (37 sur 160 ; plafond 30 %).
+- **Mauvaises réponses plausibles** : autres mots du vocabulaire (pôle d'échanges / réseau / flux…), lieux voisins (Corrèze, Creuse pour la Haute-Vienne), chiffres du même ordre.
+- **Typographie** : apostrophe ’, espace insécable avant ? ! : ; et dans « », entre un nombre et son unité.
+- **Couverture** : tous les mots-clés de chaque leçon sont testés (lieux, vocabulaire, notions, chiffres du « Savais-tu ? ») ; aucun nom propre absent de la leçon ou du document affiché (prénoms inventés des exemples : Inès, Nina, Lina).
+- **Rotation** (`content/qcm.js` + `store.js`, comme dans Histoire) : chaque question proposée est notée dans le navigateur (compteur de séries, aucune donnée personnelle) ; les questions jamais vues ou vues il y a le plus longtemps passent d'abord, à égalité l'ordre est tiré au hasard. 4 séries de 10 passent les 40 questions d'un chapitre (testé).
+
+**Décisions** (réponses du 11/12 : « 1 montrer les documents, 2 ok, 3 ok, 4 montrer le document, 5 montrer le graphique ; cela vaut pour toute question appelant un document ») et, pour le reste, mes propositions de l'audit :
+- G00-13 (musée Adrien-Dubouché), G00-14, G00-16, G00-17, G01-13, G01-15, G01-17, G01-20, G02-15, G02-16, G02-17, G02-27, G02-29 (Virginia Beach), G03-11, G03-13, G03-15, G03-16, G03-17, G03-27 : **gardées, avec le document affiché**.
+- G00-15 réécrite sans le pôle Saint-Lazare (parking relais → bus) ; G01-03 transformée (doublon de G00-05) ; G01-05 : « Dans la leçon » retiré.
+- **Retirées** : l'ancienne G01-29 (même carte, même idée que G01-20) et l'ancienne G03-10 (sol perméable : ni dans la leçon ni dans un document). L'ancienne G03-23 (doublon de G03-13) porte maintenant sur la commune du quartier.
+- G01-17 : les deux propositions « voiture thermique » contradictoires sont remplacées ; l'ancienne G01-28 (le train émet le moins) teste maintenant le « Savais-tu ? » (TGV plus de 20 fois moins émetteur que l'avion).
+- G02-17 : « En 2024 » ajouté (données UIT 2024 du graphique). G02-21 : « Asie de l'Est » au lieu de « Asie ».
+
+**À valider** :
+- les 43 questions nouvelles (N1… dans `content/qcm.js`) et les retouches ci-dessus ;
+- les chiffres repris des mémos : 5 km à vélo = environ 1 kg de CO₂ évité ; TGV plus de 20 fois moins émetteur que l'avion (Paris-Marseille) ; toit végétalisé : 2 à 5 °C. « Plus de 500 câbles » est vérifié (TeleGeography : 570 câbles en service en 2025). Chiffres Insee de Limoges (69,2 % / 12,2 %) : site de l'Insee inaccessible depuis mon espace de travail, non revérifiés.
+
+**Signalé, non corrigé (hors QCM)** : le style demande la police « Playwrite FR Moderne » pour les titres, les lettres A B C D et le mot « Réponse », mais le fichier de police fourni est déclaré sous le nom « Cahier Playwrite » (utilisé seulement par les BEX) : ailleurs, le navigateur prend une police de remplacement (Bradley Hand sur Mac, Segoe Script sous Windows). Même chose probablement dans Histoire.
+
+**Test adapté à cause de la typographie** : dans `tests/run.mjs`, « la question doit finir par « ? » avec espace » devient « …précédé d'une espace insécable » (même adaptation que dans Histoire).
+
+**Fichiers modifiés** : `public/js/content/qcm.js` (banque, miniature, rotation), `public/js/store.js` (rotation), `public/js/classroom.js` (une ligne : miniature à côté des propositions au TNI), `public/css/style.css` (styles de la miniature), `tests/qcm.mjs` (nouveau), `tests/e2e_qcm.py` (nouveau), `tests/run.mjs` (une ligne), `package.json` (`npm test`, `npm run test:qcm`), `README.md`.
